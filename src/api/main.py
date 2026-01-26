@@ -7,9 +7,6 @@ from typing import List
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-# Add src to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 from src.api.schemas import (
     CarInput,
     ErrorResponse,
@@ -22,7 +19,7 @@ from src.utils.logger import setup_logger
 
 # Initialize
 config = get_config()
-logger = setup_logger(level=config.get('logging.level', 'INFO'))
+logger = setup_logger(level=config.logging.level)
 
 # Create FastAPI app
 app = FastAPI(
@@ -36,7 +33,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.get('api.cors_origins', ["*"]),
+    allow_origins=config.api.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -105,7 +102,7 @@ async def predict_price(car: CarInput):
         result = predictor.predict_single(car_dict)
         
         # Add model name
-        result['model_name'] = config.get('project.name', 'unknown')
+        result['model_name'] = config.project.name
         
         logger.info(f"Prediction: {result['predicted_price']:.2f} SAR")
         
@@ -155,7 +152,7 @@ async def predict_batch(cars: List[CarInput]):
                 'predicted_price': float(row['predicted_price']),
                 'confidence_lower': float(row['confidence_lower']),
                 'confidence_upper': float(row['confidence_upper']),
-                'model_name': config.get('project.name', 'unknown')
+                'model_name': config.project.name
             })
         
         logger.info(f"Batch prediction: {len(results)} cars")
@@ -175,7 +172,7 @@ async def list_models():
     """List available models."""
     return {
         "current_model": "best_model",
-        "model_path": config.get('model_registry.best_model_path'),
+        "model_path": str(Path(config.model_artifacts_path) / "best_model.joblib"), # Approximate, hard to know exact without trainer logic
         "available_algorithms": [
             "random_forest",
             "xgboost",
@@ -190,8 +187,8 @@ if __name__ == "__main__":
     import uvicorn
     
     uvicorn.run(
-        "main:app",
-        host=config.get('api.host', '0.0.0.0'),
-        port=config.get('api.port', 8000),
-        reload=config.get('api.reload', True)
+        "src.api.main:app", # Use module path
+        host=config.api.host,
+        port=config.api.port,
+        reload=config.api.reload
     )

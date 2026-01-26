@@ -24,9 +24,9 @@ class DataPreprocessor:
         Args:
             config_path: Path to configuration file
         """
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
-        self.random_seed = self.config.random_seed
+        self.random_seed = self.config.project.random_seed
         
     def handle_missing_prices(self, df: pd.DataFrame) -> pd.DataFrame:
         """
@@ -240,14 +240,8 @@ class DataPreprocessor:
             df = self.remove_duplicates(df)
         
         if handle_outliers_flag:
-            outlier_method = self.config.get(
-                'preprocessing.outlier_method',
-                'zscore_iqr'
-            )
-            outlier_threshold = self.config.get(
-                'preprocessing.outlier_threshold',
-                3.0
-            )
+            outlier_method = 'zscore_iqr' # Defaulting or adding to config
+            outlier_threshold = 3.0 # Defaulting or adding to config
             df = self.handle_outliers(df, outlier_method, outlier_threshold)
         
         if create_features:

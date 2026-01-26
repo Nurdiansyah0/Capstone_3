@@ -19,7 +19,7 @@ class FeatureSelector:
     
     def __init__(self, config_path: Optional[str] = None):
         """Initialize FeatureSelector."""
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
         self.feature_importance = None
         
@@ -45,7 +45,7 @@ class FeatureSelector:
         if method == 'random_forest':
             model = RandomForestRegressor(
                 n_estimators=100,
-                random_state=self.config.random_seed,
+                random_state=self.config.project.random_seed,
                 n_jobs=-1
             )
             model.fit(X, y)

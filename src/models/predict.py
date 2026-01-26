@@ -21,12 +21,12 @@ class ModelPredictor:
     
     def __init__(self, config_path: Optional[str] = None):
         """Initialize ModelPredictor."""
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
         
         self.model = None
         self.feature_engineer = None
-        self.preprocessor = DataPreprocessor(config_path)
+        self.preprocessor = DataPreprocessor()
         
     def load_model(self, model_path: Optional[str] = None) -> Any:
         """
@@ -39,7 +39,7 @@ class ModelPredictor:
             Loaded model
         """
         if model_path is None:
-            model_path = self.config.get('model_registry.best_model_path')
+            model_path = Path(self.config.artifacts_path) / "best_model.joblib"
         
         model_path = Path(model_path)
         
@@ -59,9 +59,9 @@ class ModelPredictor:
             artifacts_dir: Directory containing transformers
         """
         if artifacts_dir is None:
-            artifacts_dir = self.config.model_artifacts_path
+            artifacts_dir = self.config.artifacts_path
         
-        self.feature_engineer = FeatureEngineer(self.config)
+        self.feature_engineer = FeatureEngineer()
         self.feature_engineer.load_transformers(artifacts_dir)
         
         self.logger.info("Loaded feature engineering transformers")

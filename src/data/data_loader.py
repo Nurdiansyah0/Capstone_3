@@ -21,7 +21,7 @@ class DataLoader:
         Args:
             config_path: Path to configuration file
         """
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
         
     def load_raw_data(self, file_path: Optional[str] = None) -> pd.DataFrame:
@@ -39,7 +39,7 @@ class DataLoader:
             ValueError: If data file is empty or invalid
         """
         if file_path is None:
-            file_path = self.config.raw_data_path
+            file_path = self.config.data.raw_data_path
             
         file_path = Path(file_path)
         
@@ -79,7 +79,7 @@ class DataLoader:
             Path to saved file
         """
         if output_dir is None:
-            output_dir = self.config.processed_data_path
+            output_dir = self.config.data.processed_data_path
             
         output_dir = Path(output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -100,8 +100,8 @@ class DataLoader:
         Returns:
             Tuple of (train_df, test_df)
         """
-        train_path = self.config.get('data.train_data_path')
-        test_path = self.config.get('data.test_data_path')
+        train_path = self.config.data.train_data_path
+        test_path = self.config.data.test_data_path
         
         if train_path and Path(train_path).exists():
             self.logger.info(f"Loading train data from: {train_path}")

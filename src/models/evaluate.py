@@ -27,7 +27,7 @@ class ModelEvaluator:
     
     def __init__(self, config_path: Optional[str] = None):
         """Initialize ModelEvaluator."""
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
         
     def calculate_metrics(

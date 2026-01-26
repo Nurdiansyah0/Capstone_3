@@ -1,0 +1,8 @@
+{
+  "model_name": "xgboost",
+  "timestamp": "20260126_213514",
+  "metrics": {
+    "train_r2": 0.9571247323012089,
+    "params": {}
+  }
+}

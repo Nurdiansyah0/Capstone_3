@@ -24,7 +24,7 @@ class FeatureEngineer:
         Args:
             config_path: Path to configuration file
         """
-        self.config = get_config(config_path)
+        self.config = get_config()
         self.logger = logger
         
         self.encoder = None
@@ -51,10 +51,8 @@ class FeatureEngineer:
         df = df.copy()
         
         if interactions is None:
-            interactions = self.config.get(
-                'features.interaction_features',
-                [['Car_Age', 'Mileage'], ['Engine_Size', 'Car_Age']]
-            )
+
+            interactions = self.config.features.interaction_features
         
         for feat1, feat2 in interactions:
             if feat1 in df.columns and feat2 in df.columns:
@@ -149,10 +147,8 @@ class FeatureEngineer:
         df = df.copy()
         
         if categorical_features is None:
-            categorical_features = self.config.get(
-                'features.categorical_features',
-                ['Make', 'Type', 'Gear_Type', 'Origin', 'Options', 'Region']
-            )
+
+            categorical_features = self.config.features.categorical_features
             # Add derived categorical features if they exist
             derived_cats = ['Engine_Category', 'Age_Category', 'Mileage_Category']
             for cat in derived_cats:
@@ -216,10 +212,8 @@ class FeatureEngineer:
         df = df.copy()
         
         if numerical_features is None:
-            numerical_features = self.config.get(
-                'features.numerical_features',
-                ['Car_Age', 'Mileage', 'Engine_Size']
-            )
+
+            numerical_features = self.config.features.numerical_features
         
         # Filter to existing columns
         numerical_features = [f for f in numerical_features if f in df.columns]
