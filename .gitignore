@@ -91,3 +91,10 @@ Thumbs.db
 
 # Optuna
 optuna_studies/
+
+# Catboost
+catboost_info/
+
+# Streamlit
+.streamlit/
+

@@ -58,9 +58,16 @@ class FeatureEngineer:
         
         for feat1, feat2 in interactions:
             if feat1 in df.columns and feat2 in df.columns:
-                interaction_name = f"{feat1}_x_{feat2}"
-                df[interaction_name] = df[feat1] * df[feat2]
-                self.logger.info(f"Created interaction: {interaction_name}")
+                # Only create interaction if both features are numerical
+                if pd.api.types.is_numeric_dtype(df[feat1]) and pd.api.types.is_numeric_dtype(df[feat2]):
+                    interaction_name = f"{feat1}_x_{feat2}"
+                    df[interaction_name] = df[feat1] * df[feat2]
+                    self.logger.info(f"Created interaction: {interaction_name}")
+                else:
+                    self.logger.warning(
+                        f"Skipping interaction {feat1} x {feat2}: "
+                        f"one or both features are not numerical"
+                    )
         
         return df
     
@@ -82,29 +89,29 @@ class FeatureEngineer:
         if 'Mileage' in df.columns and 'Price' in df.columns:
             df['Price_per_km'] = df['Price'] / (df['Mileage'] + 1)  # +1 to avoid division by zero
         
-        # Engine size category
+        # Engine size category - convert to string immediately
         if 'Engine_Size' in df.columns:
             df['Engine_Category'] = pd.cut(
                 df['Engine_Size'],
                 bins=[0, 1.5, 2.5, 4.0, 10.0],
                 labels=['Small', 'Medium', 'Large', 'Very_Large']
-            )
+            ).astype(str)
         
-        # Age category
+        # Age category - convert to string immediately
         if 'Car_Age' in df.columns:
             df['Age_Category'] = pd.cut(
                 df['Car_Age'],
                 bins=[-1, 2, 5, 10, 100],
                 labels=['New', 'Recent', 'Mid_Age', 'Old']
-            )
+            ).astype(str)
         
-        # Mileage category
+        # Mileage category - convert to string immediately
         if 'Mileage' in df.columns:
             df['Mileage_Category'] = pd.cut(
                 df['Mileage'],
                 bins=[-1, 50000, 100000, 200000, float('inf')],
                 labels=['Low', 'Medium', 'High', 'Very_High']
-            )
+            ).astype(str)
         
         # Brand prestige (based on common luxury brands)
         if 'Make' in df.columns:
@@ -146,6 +153,11 @@ class FeatureEngineer:
                 'features.categorical_features',
                 ['Make', 'Type', 'Gear_Type', 'Origin', 'Options', 'Region']
             )
+            # Add derived categorical features if they exist
+            derived_cats = ['Engine_Category', 'Age_Category', 'Mileage_Category']
+            for cat in derived_cats:
+                if cat in df.columns and cat not in categorical_features:
+                    categorical_features.append(cat)
         
         # Filter to existing columns
         categorical_features = [f for f in categorical_features if f in df.columns]

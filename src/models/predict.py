@@ -14,6 +14,8 @@ from ..utils.logger import get_logger
 logger = get_logger(__name__)
 
 
+from ..data.preprocessor import DataPreprocessor
+
 class ModelPredictor:
     """Make predictions using trained models."""
     
@@ -24,6 +26,7 @@ class ModelPredictor:
         
         self.model = None
         self.feature_engineer = None
+        self.preprocessor = DataPreprocessor(config_path)
         
     def load_model(self, model_path: Optional[str] = None) -> Any:
         """
@@ -80,6 +83,16 @@ class ModelPredictor:
             df = pd.DataFrame([data])
         else:
             df = data.copy()
+        
+        # Apply data preprocessing (create Car_Age, etc.)
+        # We only enable create_features=True for inference
+        df = self.preprocessor.preprocess_pipeline(
+            df,
+            handle_missing=False,  # No price to impute
+            remove_dupes=False,    # Keep input rows
+            handle_outliers_flag=False, # Make prediction for all input
+            create_features=True
+        )
         
         # Apply feature engineering
         if self.feature_engineer is None:
