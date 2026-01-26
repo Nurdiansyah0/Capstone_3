@@ -1,0 +1,159 @@
+# Configuration for Saudi Used Cars Price Prediction
+
+# Project Settings
+project:
+  name: "Saudi Used Cars Price Prediction"
+  version: "2.0.0"
+  description: "Production-grade ML system for predicting used car prices in Saudi Arabia"
+  random_seed: 42
+
+# Data Paths
+data:
+  raw_data_path: "data/raw/data_saudi_used_cars.csv"
+  processed_data_path: "data/processed/"
+  train_data_path: "data/processed/train.csv"
+  test_data_path: "data/processed/test.csv"
+  
+# Data Processing
+preprocessing:
+  test_size: 0.2
+  validation_size: 0.1
+  outlier_method: "zscore_iqr"  # zscore, iqr, zscore_iqr
+  outlier_threshold: 3
+  missing_value_strategy: "median_by_group"  # median, mean, median_by_group
+  
+# Feature Engineering
+features:
+  numerical_features:
+    - "Car_Age"
+    - "Mileage"
+    - "Engine_Size"
+  categorical_features:
+    - "Make"
+    - "Type"
+    - "Gear_Type"
+    - "Origin"
+    - "Options"
+    - "Region"
+  target: "Price"
+  
+  # Feature Engineering Options
+  create_interactions: true
+  interaction_features:
+    - ["Car_Age", "Mileage"]
+    - ["Engine_Size", "Make"]
+  
+  # Encoding
+  encoding_method: "onehot"  # onehot, target, label
+  scaling_method: "standard"  # standard, robust, minmax
+
+# Model Configuration
+models:
+  # Random Forest
+  random_forest:
+    n_estimators: 200
+    max_depth: 20
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    n_jobs: -1
+    
+  # XGBoost
+  xgboost:
+    n_estimators: 200
+    max_depth: 8
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+    
+  # LightGBM
+  lightgbm:
+    n_estimators: 200
+    max_depth: 8
+    learning_rate: 0.05
+    num_leaves: 31
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+    verbose: -1
+    
+  # CatBoost
+  catboost:
+    iterations: 200
+    depth: 8
+    learning_rate: 0.05
+    random_state: 42
+    verbose: False
+    
+  # Ensemble
+  ensemble:
+    method: "stacking"  # voting, stacking
+    use_models:
+      - "lightgbm"
+      - "catboost"
+      - "xgboost"
+    meta_model: "linear_regression"
+
+# Hyperparameter Optimization
+optimization:
+  enabled: true
+  framework: "optuna"  # optuna, grid_search
+  n_trials: 50
+  cv_folds: 5
+  timeout: 3600  # seconds
+  
+# Model Evaluation
+evaluation:
+  metrics:
+    - "mae"
+    - "rmse"
+    - "r2"
+    - "mape"
+  cross_validation:
+    enabled: true
+    n_folds: 5
+    shuffle: true
+  
+# Model Registry
+model_registry:
+  artifacts_path: "models/artifacts/"
+  best_model_path: "models/best_model.pkl"
+  preprocessor_path: "models/preprocessor.pkl"
+  encoder_path: "models/encoder.pkl"
+  scaler_path: "models/scaler.pkl"
+  metadata_path: "models/model_metadata.json"
+
+# API Configuration
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+  workers: 4
+  log_level: "info"
+  cors_origins:
+    - "http://localhost"
+    - "http://localhost:8501"
+    - "http://localhost:3000"
+
+# Streamlit App
+streamlit:
+  host: "0.0.0.0"
+  port: 8501
+  theme: "light"
+  
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  format: "json"  # json, text
+  log_file: "logs/app.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5
+
+# Monitoring
+monitoring:
+  track_predictions: true
+  prediction_log_path: "logs/predictions.log"
+  performance_metrics_path: "logs/performance_metrics.json"

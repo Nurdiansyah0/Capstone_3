@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # FastAPI Service
+  api:
+    build:
+      context: .
+      target: api
+    container_name: saudi_cars_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - saudi_cars_network
+
+  # Streamlit Service
+  streamlit:
+    build:
+      context: .
+      target: streamlit
+    container_name: saudi_cars_streamlit
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - api
+    restart: unless-stopped
+    networks:
+      - saudi_cars_network
+
+networks:
+  saudi_cars_network:
+    driver: bridge
+
+volumes:
+  models:
+  data:
+  logs:
